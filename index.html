@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPIM — управленческая аналитика</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; padding: 16px; line-height: 1.4; color: #1f2933; background: #f3f5f8; }
+main { max-width: 1200px; margin: 0 auto; }
+h1 { font-size: clamp(1.25rem, 2.4vw, 1.5rem); margin: 0 0 8px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+h3 { font-size: .95rem; margin: 12px 0 6px; }
+a { color: #1d4ed8; }
+section { background: #fff; border: 1px solid #d7dee6; border-radius: 10px; padding: 12px; margin-bottom: 10px; scroll-margin-top: 8px; }
+section > :last-child { margin-bottom: 0; }
+.quick-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.quick-nav a { display: inline-block; padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; font-weight: 600; font-size: .88rem; text-decoration: none; }
+.quick-nav a:hover { border-color: #93c5fd; background: #eff6ff; }
+.metric-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.metric-card { min-width: 0; border: 1px solid #d7dee6; border-left-width: 4px; border-radius: 8px; padding: 8px 12px; background: #f8fafc; }
+.metric-card.profit { border-left-color: #0f766e; background: #f0fdfa; }
+.metric-card.margin { border-left-color: #0e7490; background: #ecfeff; }
+.metric-card.stock { border-left-color: #6d28d9; background: #f5f3ff; }
+.metric-label { display: block; font-size: .82rem; font-weight: 600; color: #52606d; }
+.metric-value { display: block; font-size: clamp(1.05rem, 2.3vw, 1.45rem); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-secondary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 12px; margin: 0; }
+.metric-secondary > div { min-width: 0; border-top: 1px solid #e4e9ef; padding-top: 5px; }
+.metric-secondary dt { font-size: .8rem; color: #52606d; }
+.metric-secondary dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid #d7dee6; border-radius: 8px; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #e4e9ef; padding: 5px 8px; text-align: left; vertical-align: top; white-space: nowrap; }
+thead th { background: #f1f5f9; font-weight: 600; font-size: .85rem; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.total td { font-weight: 600; }
+.table-hint { display: none; margin: 6px 0 0; font-size: .8rem; color: #52606d; }
+.detail-link { display: inline-block; padding: 2px 10px; border: 1px solid #93c5fd; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 600; font-size: .85rem; text-decoration: none; }
+.detail-link:hover { background: #dbeafe; }
+.kv th { width: 45%; font-weight: 500; color: #52606d; }
+.kv td { font-weight: 600; }
+form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+form label { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px; min-width: 0; font-size: .82rem; color: #3e4c59; }
+.filter-form label { flex: 0 1 180px; }
+input, select, button { font: inherit; padding: 6px 8px; border: 1px solid #b8c4d0; border-radius: 6px; background: #fff; color: #1f2933; }
+input, select { width: 100%; min-width: 0; }
+button { cursor: pointer; border-color: #1d4ed8; background: #1d4ed8; color: #fff; font-weight: 600; }
+button:hover { background: #1e40af; }
+form a { align-self: center; font-size: .9rem; }
+.hint { color: #52606d; font-size: .85rem; margin: 8px 0 0; }
+.error { color: #9b1c1c; background: #fee2e2; border: 1px solid #fca5a5; padding: 10px 12px; border-radius: 6px; margin: 0; }
+#add { scroll-margin-top: 8px; }
+#add section:last-child { margin-bottom: 0; }
+@media (max-width: 900px) { .table-hint { display: block; } }
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  section { padding: 10px; margin-bottom: 8px; }
+  .filter-form label { flex: 1 1 130px; }
+  .metric-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-card.stock { grid-column: 1 / -1; }
+  .metric-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .quick-nav a { padding: 4px 10px; }
+  th, td { padding: 5px 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+{{if .SimpleError}}<h1>EXPIM — управленческая аналитика</h1><section id="error"><p class="error" role="alert">Ошибка: {{.Error}}</p><p><a href="/">Открыть отчёт за весь период</a></p></section>{{else}}<h1>EXPIM — управленческая аналитика</h1>
+<nav class="quick-nav" aria-label="Переход к операциям"><a href="#receipts">Поступления</a><a href="#sales">Продажи</a><a href="#add">Добавить</a></nav>
+<section id="filter"><form class="filter-form" method="get" action="/"><label>Начало периода<input type="text" name="start" value="{{.Start}}" placeholder="ГГГГ-ММ-ДД"></label><label>Конец периода<input type="text" name="end" value="{{.End}}" placeholder="ГГГГ-ММ-ДД"></label><button type="submit">Показать</button> <a href="/">Сбросить</a></form></section>
+{{if .Error}}<section id="error"><p class="error" role="alert">Ошибка: {{.Error}}</p></section>
+{{end}}<section id="summary"><h2>Сводка</h2><div class="metric-cards"><div class="metric-card profit"><span class="metric-label">Прибыль</span><strong class="metric-value">{{.Total.Profit}}</strong></div><div class="metric-card margin"><span class="metric-label">Маржинальность</span><strong class="metric-value">{{.Total.Margin}}</strong></div><div class="metric-card stock"><span class="metric-label">Стоимость запасов</span><strong class="metric-value">{{.Total.StockValue}}</strong></div></div><dl class="metric-secondary"><div><dt>Выручка</dt><dd>{{.Total.Revenue}}</dd></div><div><dt>FIFO</dt><dd>{{.Total.Cogs}}</dd></div><div><dt>Расходы площадок</dt><dd>{{.Total.Fees}}</dd></div><div><dt>Всего затрат</dt><dd>{{.Total.Costs}}</dd></div></dl></section>
+<section id="products"><h2>По товарам</h2><div class="table-wrap" role="region" aria-label="По товарам: таблица показателей" tabindex="0"><table><thead><tr><th>Товар</th><th class="num">Прибыль</th><th class="num">Маржинальность</th><th class="num">Выручка</th><th class="num">FIFO</th><th class="num">Расходы площадок</th><th class="num">Всего затрат</th></tr></thead><tbody>{{range .Products}}<tr><td>{{.Label}}</td><td class="num">{{.Profit}}</td><td class="num">{{.Margin}}</td><td class="num">{{.Revenue}}</td><td class="num">{{.Cogs}}</td><td class="num">{{.Fees}}</td><td class="num">{{.Costs}}</td></tr>{{end}}{{if not .Products}}<tr><td colspan="7">Продаж за период нет.</td></tr>{{end}}</tbody></table></div><p class="table-hint">Таблица широкая — прокрутите её по горизонтали.</p></section>
+<section id="markets"><h2>По площадкам</h2><div class="table-wrap" role="region" aria-label="По площадкам: таблица показателей" tabindex="0"><table><thead><tr><th>Площадка</th><th class="num">Прибыль</th><th class="num">Маржинальность</th><th class="num">Выручка</th><th class="num">FIFO</th><th class="num">Расходы площадок</th><th class="num">Всего затрат</th></tr></thead><tbody>{{range .Markets}}<tr><td>{{.Label}}</td><td class="num">{{.Profit}}</td><td class="num">{{.Margin}}</td><td class="num">{{.Revenue}}</td><td class="num">{{.Cogs}}</td><td class="num">{{.Fees}}</td><td class="num">{{.Costs}}</td></tr>{{end}}{{if not .Markets}}<tr><td colspan="7">Продаж за период нет.</td></tr>{{end}}</tbody></table></div><p class="table-hint">Таблица широкая — прокрутите её по горизонтали.</p></section>
+<section id="stock"><h2>Остатки на конец периода</h2><div class="table-wrap" role="region" aria-label="Остатки на конец периода" tabindex="0"><table><thead><tr><th>Товар</th><th class="num">Количество</th><th class="num">Стоимость</th></tr></thead><tbody>{{range .StockRows}}<tr><td>{{.Name}}</td><td class="num">{{.Qty}} шт.</td><td class="num">{{.Value}}</td></tr>{{end}}<tr class="total"><td>Итого</td><td class="num">{{.TotalQty}} шт.</td><td class="num">{{.TotalValue}}</td></tr></tbody></table></div></section>
+<section id="receipts"><h2>Поступления</h2><div class="table-wrap" role="region" aria-label="Поступления" tabindex="0"><table><thead><tr><th>ID</th><th>Дата</th><th>Товар</th><th class="num">Количество</th><th class="num">Цена закупки</th></tr></thead><tbody>{{range .Receipts}}<tr><td>{{.ID}}</td><td>{{.Date}}</td><td>{{.Product}}</td><td class="num">{{.Qty}} шт.</td><td class="num">{{.UnitCost}}</td></tr>{{end}}{{if not .Receipts}}<tr><td colspan="5">Поступлений за период нет.</td></tr>{{end}}</tbody></table></div><p class="table-hint">Таблица широкая — прокрутите её по горизонтали.</p></section>
+<section id="sales"><h2>Продажи</h2><div class="table-wrap" role="region" aria-label="Продажи" tabindex="0"><table><thead><tr><th>ID</th><th>Дата</th><th>Товар</th><th>Площадка</th><th class="num">Количество</th><th class="num">Цена продажи</th><th class="num">Выручка</th><th>Детали</th></tr></thead><tbody>{{range .Sales}}<tr data-sale-id="{{.ID}}"><td>{{.ID}}</td><td>{{.Date}}</td><td>{{.Product}}</td><td>{{.Market}}</td><td class="num">{{.Qty}} шт.</td><td class="num">{{.UnitPrice}}</td><td class="num">{{.Revenue}}</td><td><a class="detail-link" href="{{.Link}}">{{.Action}}</a></td></tr>{{end}}{{if not .Sales}}<tr><td colspan="8">Продаж за период нет.</td></tr>{{end}}</tbody></table></div><p class="table-hint">Таблица широкая — прокрутите её по горизонтали.</p></section>
+{{with .Selected}}<section id="sale-detail"><h2>Детализация продажи № {{.ID}}</h2><div class="table-wrap" role="region" aria-label="Параметры продажи" tabindex="0"><table class="kv"><tbody><tr><th>Дата</th><td>{{.Date}}</td></tr><tr><th>Товар</th><td>{{.Product}}</td></tr><tr><th>Площадка</th><td>{{.Market}}</td></tr><tr><th>Количество</th><td>{{.Qty}} шт.</td></tr><tr><th>Цена продажи</th><td>{{.UnitPrice}}</td></tr><tr><th>Выручка</th><td>{{.Revenue}}</td></tr><tr><th>Комиссия</th><td>{{.Commission}}</td></tr><tr><th>Логистика</th><td>{{.Logistics}}</td></tr><tr><th>Реклама</th><td>{{.Advertising}}</td></tr><tr><th>Себестоимость FIFO</th><td>{{.Cogs}}</td></tr></tbody></table></div><h3>Списания FIFO</h3><div class="table-wrap" role="region" aria-label="Списания FIFO" tabindex="0"><table><thead><tr><th>Партия (ID)</th><th>Дата партии</th><th class="num">Количество</th><th class="num">Цена закупки</th><th class="num">Стоимость</th></tr></thead><tbody>{{range .Allocations}}<tr><td>№ {{.ReceiptID}}</td><td>{{.Date}}</td><td class="num">{{.Qty}} шт.</td><td class="num">{{.UnitCost}}</td><td class="num">{{.Sum}}</td></tr>{{end}}{{if not .Allocations}}<tr><td colspan="5">Списаний нет.</td></tr>{{end}}</tbody></table></div><p class="table-hint">Таблица широкая — прокрутите её по горизонтали.</p></section>
+{{end}}<div id="add">
+<section id="receipt-form"><h2>Добавить поступление</h2><form method="post" action="/receipts"><input type="hidden" name="start" value="{{.Start}}"><input type="hidden" name="end" value="{{.End}}"><label>Дата<input type="text" name="date" placeholder="ГГГГ-ММ-ДД"></label><label>Товар<select name="product_id">{{range .ProductOptions}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><label>Количество<input type="text" name="qty" inputmode="numeric"></label><label>Цена закупки за единицу, ₽<input type="text" name="unit_cost" inputmode="decimal"></label><button type="submit">Добавить поступление</button></form></section>
+<section id="sale-form"><h2>Добавить продажу</h2><form method="post" action="/sales"><input type="hidden" name="start" value="{{.Start}}"><input type="hidden" name="end" value="{{.End}}"><label>Дата<input type="text" name="date" placeholder="ГГГГ-ММ-ДД"></label><label>Товар<select name="product_id">{{range .ProductOptions}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label><label>Площадка<select name="market"><option value="Ozon">Ozon</option><option value="WB">WB</option></select></label><label>Количество<input type="text" name="qty" inputmode="numeric"></label><label>Цена продажи за единицу, ₽<input type="text" name="unit_price" inputmode="decimal"></label><label>Комиссия, ₽<input type="text" name="commission" inputmode="decimal"></label><label>Логистика, ₽<input type="text" name="logistics" inputmode="decimal"></label><label>Реклама, ₽<input type="text" name="advertising" inputmode="decimal"></label><button type="submit">Добавить продажу</button></form><p class="hint">Суммы — в рублях, до двух знаков. Поля расходов обязательны; 0 — допустимое значение.</p></section>
+</div>{{end}}
+</main>
+</body>
+</html>
